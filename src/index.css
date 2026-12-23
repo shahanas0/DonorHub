@@ -1,0 +1,203 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --breakpoint-xs: 26rem;
+  --font-display: 'Special Elite', cursive, sans-serif;
+  --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f5f2ed;
+    color: #0b0b0b;
+    overflow-x: clip;
+  }
+
+  html.dark body {
+    background-color: #0e0d0d;
+    color: #f4efea;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Special Elite', cursive, sans-serif;
+  }
+
+  html.dark input:not([type='checkbox']):not([type='radio']):not([type='file']),
+  html.dark select,
+  html.dark textarea {
+    color-scheme: dark;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 1;
+}
+
+html.dark .leaflet-container {
+  background-color: #161414;
+}
+
+html.dark .leaflet-tile-pane {
+  filter: brightness(0.84) invert(1) contrast(1.04) hue-rotate(190deg) saturate(0.7);
+}
+
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-popup-tip {
+  background-color: #1c1919;
+  color: #f4efea;
+  border: 1px solid #322c2c;
+}
+
+html.dark .leaflet-control-attribution {
+  background: rgba(18, 16, 16, 0.85);
+  color: #a8a29e;
+}
+
+html.dark .leaflet-control-attribution a {
+  color: #fca5a5;
+}
+
+html.dark .leaflet-bar a {
+  background-color: #1c1919;
+  color: #f4efea;
+  border-color: #322c2c;
+}
+
+html.dark .leaflet-bar a:hover {
+  background-color: #292424;
+}
+
+@keyframes pulse-trace {
+  0% {
+    stroke-dashoffset: 320;
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.45;
+  }
+}
+
+.animate-pulse-trace {
+  stroke-dasharray: 320;
+  animation: pulse-trace 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-trace {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+}
+
+@keyframes silk-drift-primary {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(-1.4%, 1.2%, 0) scale(1.09);
+  }
+  100% {
+    transform: translate3d(1.2%, -1%, 0) scale(1.07);
+  }
+}
+
+@keyframes silk-drift-secondary {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.28);
+  }
+  50% {
+    transform: translate3d(1.5%, -1.5%, 0) rotate(1.2deg) scale(1.33);
+  }
+  100% {
+    transform: translate3d(-1.2%, 1%, 0) rotate(-0.8deg) scale(1.29);
+  }
+}
+
+.animate-silk-primary {
+  animation: silk-drift-primary 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-silk-secondary {
+  animation: silk-drift-secondary 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.silk-mask-top {
+  -webkit-mask-image:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.65) 42%, transparent 92%),
+    linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.65) 42%, transparent 92%),
+    linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.silk-mask-bottom {
+  -webkit-mask-image:
+    linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.65) 44%, transparent 92%),
+    linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.65) 44%, transparent 92%),
+    linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.silk-mask-ribbon {
+  -webkit-mask-image: radial-gradient(
+    ellipse 64% 58% at 54% 50%,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.45) 46%,
+    transparent 74%
+  );
+  mask-image: radial-gradient(
+    ellipse 64% 58% at 54% 50%,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.45) 46%,
+    transparent 74%
+  );
+}
+
+.silk-center-vignette {
+  background: radial-gradient(
+    ellipse 70% 62% at 50% 48%,
+    rgba(245, 242, 237, 0.78) 0%,
+    rgba(245, 242, 237, 0.34) 54%,
+    rgba(245, 242, 237, 0) 100%
+  );
+}
+
+html.dark .silk-center-vignette {
+  background: radial-gradient(
+    ellipse 72% 64% at 50% 48%,
+    rgba(14, 13, 13, 0.84) 0%,
+    rgba(14, 13, 13, 0.45) 56%,
+    rgba(14, 13, 13, 0) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-silk-primary,
+  .animate-silk-secondary {
+    animation: none;
+  }
+}

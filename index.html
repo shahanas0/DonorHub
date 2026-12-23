@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DonorHub — Smart Blood Donation &amp; Availability Network</title>
+    <meta
+      name="description"
+      content="Connecting Donors. Saving Lives. Location-based blood donor discovery, nearby blood bank inventory, emergency blood requests, and demand forecasting."
+    />
+    <meta property="og:title" content="DonorHub — Smart Blood Donation & Availability Network" />
+    <meta
+      property="og:description"
+      content="Discover the nearest eligible matching blood donors, check reported blood bank inventory, and coordinate emergency blood requests."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600&family=Special+Elite&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('donorhub_theme');
+          var isDark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F5F2ED] dark:bg-[#0E0D0D] text-[#0B0B0B] dark:text-[#F4EFEA] antialiased transition-colors duration-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,1262 @@
+# DonorHub – AGENTS.md
+
+# 1. Project Overview
+
+**Project Name:** DonorHub  
+**Project Title:** Smart Blood Donation & Availability Network  
+**Tagline:** Connecting Donors. Saving Lives.
+
+DonorHub is a location-based blood donation and availability platform that connects blood donors, people or organizations requesting blood, and blood banks.
+
+Requesters can search for a specific blood group and discover the nearest 10 eligible registered donors based on their location. They can contact donors directly through a Call button when the donor has permitted phone contact.
+
+The platform also supports nearby blood bank discovery, reported blood inventory, emergency blood requests, donor responses, notifications, a custom administrator dashboard, analytics, and AI-assisted blood demand forecasting.
+
+## Main Objectives
+
+- Connect blood donors with people who need blood.
+- Find nearby donors using geographical location.
+- Display the nearest 10 eligible matching donors.
+- Allow requesters to contact donors directly.
+- Discover nearby blood banks.
+- Display reported blood bank inventory.
+- Manage emergency blood requests.
+- Provide secure authentication and role-based access.
+- Provide administrators with a completely custom dashboard.
+- Forecast blood demand using historical data and machine learning.
+
+# 2. Final Technology Stack
+
+## Frontend
+
+- HTML5
+- CSS3
+- JavaScript
+- Bootstrap 5
+- Django Templates
+
+## Backend
+
+- Python
+- Django
+- Django Forms
+- Django ORM
+- Django REST Framework (only where APIs are genuinely useful)
+
+## Database
+
+- PostgreSQL
+- PostGIS
+- GeoDjango
+
+## Maps and Location
+
+- OpenStreetMap
+- Leaflet.js
+- Browser Geolocation API
+- GeoDjango PointField
+- PostGIS geographical queries
+
+## Charts and Analytics
+
+- Chart.js
+
+## AI and Machine Learning
+
+- Python
+- Pandas
+- NumPy
+- Scikit-learn
+
+## Development Tools
+
+- VS Code
+- Git and GitHub
+- Postman
+- pgAdmin
+- Python virtual environment
+
+**Important architecture decisions:**
+
+- Use Django Templates for frontend rendering.
+- Use Django views and forms for normal page operations.
+- Use Bootstrap 5 for responsive interfaces.
+- Use JavaScript for interactive frontend functionality.
+- Use Django REST Framework only when an API is genuinely required.
+- Do not use React, Vue, Redux, or Tailwind CSS.
+- Do not build a separate frontend application.
+- Do not introduce unnecessary technologies.
+
+# 3. Application Architecture
+
+DonorHub will be developed as a single Django application with server-rendered pages.
+
+Django handles:
+- URL routing.
+- Authentication.
+- Authorization.
+- Business logic.
+- Form processing.
+- Database operations.
+- Template rendering.
+- File uploads.
+- Notifications.
+- API endpoints where necessary.
+
+The browser handles:
+- HTML rendering.
+- CSS styling.
+- Bootstrap components.
+- JavaScript interactions.
+- Maps through Leaflet.js.
+- Charts through Chart.js.
+- Browser geolocation.
+
+## Recommended Project Structure
+
+```text
+DonorHub/
+│
+├── AGENTS.md
+│
+├── config/
+│   ├── __init__.py
+│   ├── settings.py
+│   ├── urls.py
+│   ├── wsgi.py
+│   └── asgi.py
+│
+├── apps/
+│   ├── accounts/
+│   ├── donors/
+│   ├── requesters/
+│   ├── bloodbanks/
+│   ├── inventory/
+│   ├── requests/
+│   ├── matching/
+│   ├── donations/
+│   ├── notifications/
+│   ├── analytics/
+│   ├── verifications/
+│   └── audit/
+│
+├── templates/
+│   ├── base/
+│   ├── public/
+│   ├── donor/
+│   ├── requester/
+│   ├── bloodbank/
+│   └── admin/
+│
+├── static/
+│   ├── css/
+│   ├── js/
+│   ├── images/
+│   └── vendor/
+│
+├── media/
+│
+├── requirements.txt
+├── .env.example
+├── manage.py
+└── README.md
+```
+
+Each Django app should contain the relevant models, views, forms, URLs, services, and tests.
+
+Keep complex matching, inventory, and forecasting logic inside service modules rather than placing everything inside views.
+
+# 4. User Roles
+
+The application must have exactly four roles.
+
+1. DONOR
+2. REQUESTER
+3. BLOOD_BANK
+4. ADMIN
+
+Requester combines individuals and hospitals. Do not create a separate Hospital role.
+
+Suggested role choices:
+
+```python
+class UserRole(models.TextChoices):
+    DONOR = "DONOR", "Donor"
+    REQUESTER = "REQUESTER", "Requester"
+    BLOOD_BANK = "BLOOD_BANK", "Blood Bank"
+    ADMIN = "ADMIN", "Admin"
+```
+
+## 4.1 DONOR
+
+A donor is a registered individual willing to donate blood.
+
+Features:
+
+- Register and log in.
+- Create and update donor profile.
+- Select blood group.
+- Provide location during registration.
+- Update location whenever necessary.
+- Set donation availability.
+- Manage contact-sharing consent.
+- Receive blood donation requests.
+- Accept or decline requests.
+- View donation history.
+- Receive notifications.
+- Manage account settings.
+
+## 4.2 REQUESTER
+
+Requester combines individual blood requesters and hospitals.
+
+Features:
+
+- Register and log in.
+- Create and update profile.
+- Provide location during registration.
+- Update location.
+- Search donors by blood group.
+- Find the nearest 10 eligible donors.
+- View nearby blood banks.
+- View reported blood inventory.
+- Contact eligible donors through the Call button.
+- Create emergency blood requests.
+- Track requests and donor responses.
+- Receive notifications.
+
+An optional organization name can identify a hospital or other requesting organization.
+
+## 4.3 BLOOD_BANK
+
+A registered blood bank can manage its profile and reported blood inventory.
+
+Features:
+
+- Register and log in.
+- Submit registration and verification documents.
+- Provide location during registration.
+- Update location.
+- Manage blood bank profile.
+- Add and update blood inventory.
+- Manage available blood groups and units.
+- Track inventory expiry dates.
+- View incoming blood requests.
+- View inventory history.
+- Receive notifications.
+- View reports.
+
+Only verified blood banks should receive verified status.
+
+## 4.4 ADMIN
+
+Admin manages and monitors the entire platform.
+
+Features:
+
+- Secure admin login.
+- Dashboard and statistics.
+- Manage users and roles.
+- Manage donors.
+- Manage requesters.
+- Manage blood banks.
+- Approve or reject verification requests.
+- Monitor blood requests.
+- Monitor inventory.
+- View analytics.
+- View AI demand forecasts.
+- Manage notifications.
+- Generate reports.
+- View audit logs.
+- Manage platform settings.
+
+### Custom Admin Panel Requirement
+
+The administrator dashboard must be a completely custom interface developed using:
+
+- Django Templates
+- HTML
+- CSS
+- Bootstrap 5
+- JavaScript
+- Chart.js
+
+**Do not use Django's built-in Admin interface as the user-facing administrator dashboard.**
+
+Create custom Django views, URLs, forms, permissions, and templates for administrator operations.
+
+Django's built-in Admin may remain available for development and maintenance, but it must not replace the custom Admin Panel.
+
+# 5. Mandatory Location System
+
+Location is one of the core features of DonorHub.
+
+Every applicable user must provide a confirmed location during registration.
+
+This applies to:
+
+- Donor
+- Requester
+- Blood Bank
+
+Admin accounts must be provisioned securely and must never be created through public registration.
+
+## Registration Location Workflow
+
+1. User opens the registration page.
+2. User provides basic account details.
+3. Application requests browser location permission.
+4. If permission is granted, retrieve the user's coordinates.
+5. Reverse geocode the coordinates into a readable address.
+6. Display the detected address.
+7. Allow the user to correct the address or select a location on the map.
+8. Ask the user to confirm the location.
+9. Submit the confirmed location to Django.
+10. Validate and save the location in PostgreSQL.
+
+If browser location permission is denied, allow manual address entry and map selection.
+
+Never silently assign a default location.
+
+## Location Data
+
+Store applicable location information:
+
+- Country
+- State
+- District
+- City
+- Locality
+- Address
+- Latitude
+- Longitude
+- GeoDjango PointField
+- Location updated timestamp
+
+Use PostGIS for geographical distance calculations.
+
+## Location Management
+
+All applicable users must be able to update their location after registration.
+
+The latest confirmed location should be used for nearby donor and blood bank searches.
+
+Do not expose exact donor home addresses or precise coordinates to requesters.
+
+# 6. Donor Discovery and Matching
+
+This is the primary feature of DonorHub.
+
+A requester must be able to search for donors based on:
+
+- Required blood group.
+- Current location or selected location.
+
+## Matching Workflow
+
+1. Requester selects the required blood group.
+2. Application obtains the requester's location.
+3. Django receives the blood group and coordinates.
+4. Backend filters donors by exact blood group.
+5. Exclude unavailable donors.
+6. Apply contact-consent and eligibility-to-contact rules.
+7. Calculate geographical distances using PostGIS.
+8. Sort donors from nearest to farthest.
+9. Return the nearest 10 eligible matching donors.
+
+If fewer than 10 eligible donors are available, return the available results.
+
+Do not display unavailable or ineligible donors as matching results.
+
+## Donor Result Card
+
+Each result should display:
+
+- Donor name.
+- Blood group.
+- Approximate locality.
+- Distance from requester.
+- Availability status.
+- Verification status, if applicable.
+- Last donation date, if shared.
+- Call button.
+- Request action.
+
+## Call Button
+
+Every eligible donor result must include a Call button when:
+
+- The donor has provided a valid phone number.
+- The donor has enabled contact sharing.
+- The requester is authorized to access the contact information.
+
+The button must open the device's phone dialer using a `tel:` link.
+
+Example:
+
+```html
+<a href="tel:{{ donor.phone }}" class="btn btn-primary">
+    <i class="bi bi-telephone"></i>
+    Call Donor
+</a>
+```
+
+The phone number must not be exposed in public donor listings.
+
+Hide or disable the button when contact sharing is disabled or the phone number is unavailable.
+
+The application must not claim that a call was completed merely because the dialer opened.
+
+# 7. Nearby Blood Bank Discovery
+
+Requesters should be able to discover nearby blood banks.
+
+Features:
+
+- Find nearby blood banks.
+- Sort by distance.
+- Display blood bank name.
+- Display approximate address.
+- Display contact information where permitted.
+- Display operating hours.
+- Display reported blood groups and available units.
+- Display inventory update timestamp.
+- Provide map location and directions.
+
+Use Leaflet.js and OpenStreetMap for map display.
+
+Only verified blood banks should be labelled verified.
+
+Inventory must be labelled as reported inventory, not guaranteed real-time availability.
+
+Encourage users to contact blood banks to confirm availability.
+
+# 8. Blood Inventory Management
+
+Blood banks should be able to manage their inventory.
+
+Inventory information:
+
+- Blood group.
+- Blood component.
+- Available units.
+- Collection date.
+- Expiry date.
+- Inventory status.
+- Last updated timestamp.
+
+Requirements:
+
+- Prevent negative inventory quantities.
+- Exclude expired stock from available inventory.
+- Maintain inventory history.
+- Record stock additions and reductions.
+- Use database transactions for important stock updates.
+- Display when inventory was last updated.
+
+# 9. Emergency Blood Requests
+
+Requesters should be able to create emergency blood requests.
+
+Request information:
+
+- Required blood group.
+- Required units.
+- Blood component, if applicable.
+- Patient name (optional).
+- Hospital or location name.
+- Address.
+- Location coordinates.
+- Required date and time.
+- Urgency level.
+- Contact number.
+- Additional notes.
+
+Request statuses:
+
+- PENDING
+- SEARCHING
+- DONOR_CONTACTED
+- PARTIALLY_FULFILLED
+- FULFILLED
+- CANCELLED
+- EXPIRED
+
+The requester must be able to track request progress.
+
+A donor accepting a request does not automatically mean the request has been fulfilled. Actual donation must be confirmed.
+
+# 10. Donor Response System
+
+Donors should be able to respond to blood requests.
+
+Response statuses:
+
+- PENDING
+- ACCEPTED
+- DECLINED
+- WITHDRAWN
+- COMPLETED
+
+Requirements:
+
+- Prevent duplicate responses to the same request.
+- Notify requesters when donors respond.
+- Allow donors to decline without penalties.
+- Maintain response history.
+- Verify actual donation completion before marking a donation fulfilled.
+
+# 11. Donation History
+
+Maintain donor donation records.
+
+Information:
+
+- Donor.
+- Donation date.
+- Donation location.
+- Verification status.
+- Additional notes.
+
+Clearly distinguish self-reported donation history from verified donation records.
+
+# 12. Notification System
+
+Provide in-app notifications for:
+
+- New blood requests.
+- New donor responses.
+- Accepted requests.
+- Declined requests.
+- Request status changes.
+- Blood bank verification updates.
+- Inventory updates.
+- Important account notifications.
+
+Use Django views and templates to display notifications.
+
+Email and SMS notifications can be introduced as advanced features.
+
+# 13. AI Blood Demand Forecasting
+
+DonorHub should include an AI-assisted blood demand forecasting module.
+
+The purpose is to estimate future blood demand using historical request data.
+
+## Input Data
+
+- Historical blood requests.
+- Blood group.
+- District or region.
+- Request date.
+- Request frequency.
+- Seasonal patterns.
+- Historical demand trends.
+
+## Technologies
+
+- Python
+- Pandas
+- NumPy
+- Scikit-learn
+
+## Expected Output
+
+- Estimated future demand by blood group.
+- Regional demand estimates.
+- Monthly demand trends.
+- High-demand blood groups.
+- Demand comparison charts.
+
+Start with a simple baseline model before implementing more advanced machine learning.
+
+Display predictions as estimates, not guaranteed future demand.
+
+Use clearly labelled synthetic data for demonstrations when sufficient real historical data is unavailable.
+
+Do not describe ordinary rule-based matching as artificial intelligence.
+
+# 14. Custom Admin Dashboard
+
+Develop a completely custom administrator dashboard using Django Templates and Bootstrap 5.
+
+## Admin Pages
+
+1. Admin Login
+2. Dashboard
+3. Users
+4. Donors
+5. Requesters
+6. Blood Banks
+7. Verification Requests
+8. Blood Requests
+9. Inventory Monitoring
+10. Analytics
+11. AI Demand Forecasting
+12. Reports
+13. Notifications
+14. Audit Logs
+15. Settings
+
+## Dashboard Statistics
+
+Display:
+
+- Total users.
+- Total donors.
+- Available donors.
+- Total requesters.
+- Total blood banks.
+- Verified blood banks.
+- Pending verifications.
+- Total blood requests.
+- Pending requests.
+- Fulfilled requests.
+- Cancelled requests.
+- Blood group demand.
+- Regional demand.
+
+Use Chart.js for visual analytics.
+
+## Admin Implementation
+
+Use:
+
+- Django views.
+- Django forms.
+- Django templates.
+- Bootstrap components.
+- JavaScript.
+- Django permissions and decorators.
+- Django ORM.
+
+All administrator operations must be restricted to authorized ADMIN users on the backend.
+
+Frontend visibility checks are not a substitute for backend authorization.
+
+# 15. Database Models
+
+Use a custom Django User model from the beginning, before creating the first database migration.
+
+Suggested models:
+
+## User
+
+- email
+- password
+- first_name
+- last_name
+- phone
+- role
+- is_active
+- is_verified
+- created_at
+- updated_at
+
+## DonorProfile
+
+- user (OneToOne)
+- blood_group
+- date_of_birth
+- gender (optional)
+- country
+- state
+- district
+- city
+- locality
+- address
+- location (PointField)
+- last_donation_date
+- availability
+- contact_consent
+- verification_status
+- location_updated_at
+
+## RequesterProfile
+
+- user (OneToOne)
+- organization_name (optional)
+- country
+- state
+- district
+- city
+- locality
+- address
+- location (PointField)
+- location_updated_at
+
+## BloodBank
+
+- user (OneToOne)
+- name
+- registration_number
+- email
+- phone
+- address
+- country
+- state
+- district
+- city
+- locality
+- location (PointField)
+- operating_hours
+- verification_status
+- location_updated_at
+
+## BloodInventory
+
+- blood_bank
+- blood_group
+- component
+- units
+- collection_date
+- expiry_date
+- status
+- updated_at
+
+## BloodRequest
+
+- requester
+- blood_group
+- component
+- required_units
+- patient_name (optional)
+- hospital_or_location_name
+- address
+- location (PointField)
+- required_datetime
+- urgency
+- contact_number
+- notes
+- status
+- created_at
+
+## DonorResponse
+
+- request
+- donor
+- status
+- message
+- responded_at
+
+Add a unique constraint to prevent duplicate donor responses for the same request.
+
+## DonationHistory
+
+- donor
+- donation_date
+- location
+- verification_status
+- notes
+
+## Notification
+
+- user
+- title
+- message
+- notification_type
+- related_object
+- is_read
+- created_at
+
+## Verification
+
+- user or blood_bank
+- document
+- document_type
+- status
+- reviewed_by
+- reviewed_at
+- remarks
+
+## Additional Models
+
+- RequestStatusHistory
+- InventoryHistory
+- DemandPrediction
+- AuditLog
+
+Use appropriate foreign keys, indexes, constraints, and deletion policies.
+
+Use PointField with a consistent SRID and suitable spatial indexes.
+
+# 16. Django URL Structure
+
+Use Django URL routing for server-rendered pages.
+
+Suggested URL structure:
+
+```text
+/
+ /about/
+ /how-it-works/
+ /find-blood/
+ /blood-banks/
+ /login/
+ /register/
+ /logout/
+
+ /donor/dashboard/
+ /donor/profile/
+ /donor/location/
+ /donor/availability/
+ /donor/requests/
+ /donor/history/
+ /donor/notifications/
+
+ /requester/dashboard/
+ /requester/profile/
+ /requester/location/
+ /requester/find-donors/
+ /requester/blood-banks/
+ /requester/create-request/
+ /requester/requests/
+ /requester/notifications/
+
+ /bloodbank/dashboard/
+ /bloodbank/profile/
+ /bloodbank/location/
+ /bloodbank/inventory/
+ /bloodbank/inventory/add/
+ /bloodbank/requests/
+ /bloodbank/reports/
+
+ /adminpanel/login/
+ /adminpanel/dashboard/
+ /adminpanel/users/
+ /adminpanel/donors/
+ /adminpanel/requesters/
+ /adminpanel/bloodbanks/
+ /adminpanel/verifications/
+ /adminpanel/requests/
+ /adminpanel/inventory/
+ /adminpanel/analytics/
+ /adminpanel/demand-forecast/
+ /adminpanel/reports/
+ /adminpanel/notifications/
+ /adminpanel/audit-logs/
+ /adminpanel/settings/
+```
+
+These routes are illustrative. Organize URLs by Django app and use namespaced URL configurations.
+
+## API Usage
+
+Most application operations should use normal Django views and forms.
+
+Use Django REST Framework only when an API provides a genuine benefit, such as:
+
+- A reusable donor search endpoint.
+- Map data retrieval.
+- Asynchronous frontend interactions.
+- External integrations.
+- Structured analytics data.
+
+Suggested API routes where needed:
+
+```text
+/api/v1/auth/register/
+/api/v1/auth/login/
+/api/v1/donors/search/
+/api/v1/bloodbanks/nearby/
+/api/v1/locations/update/
+/api/v1/analytics/demand-forecast/
+```
+
+Do not build an API for every page unnecessarily.
+
+# 17. Frontend Template Structure
+
+Use a reusable Django template architecture.
+
+```text
+templates/
+│
+├── base/
+│   ├── base.html
+│   ├── public_base.html
+│   ├── dashboard_base.html
+│   └── admin_base.html
+│
+├── public/
+│   ├── home.html
+│   ├── about.html
+│   ├── how_it_works.html
+│   ├── find_blood.html
+│   ├── blood_banks.html
+│   ├── login.html
+│   └── register.html
+│
+├── donor/
+│   ├── dashboard.html
+│   ├── profile.html
+│   ├── location.html
+│   ├── availability.html
+│   ├── requests.html
+│   ├── request_detail.html
+│   ├── donation_history.html
+│   └── notifications.html
+│
+├── requester/
+│   ├── dashboard.html
+│   ├── profile.html
+│   ├── location.html
+│   ├── find_donors.html
+│   ├── donor_detail.html
+│   ├── nearby_banks.html
+│   ├── create_request.html
+│   ├── requests.html
+│   └── notifications.html
+│
+├── bloodbank/
+│   ├── dashboard.html
+│   ├── profile.html
+│   ├── location.html
+│   ├── inventory.html
+│   ├── inventory_form.html
+│   ├── requests.html
+│   └── reports.html
+│
+└── admin/
+    ├── login.html
+    ├── dashboard.html
+    ├── users.html
+    ├── donors.html
+    ├── requesters.html
+    ├── bloodbanks.html
+    ├── verifications.html
+    ├── requests.html
+    ├── inventory.html
+    ├── analytics.html
+    ├── demand_forecast.html
+    ├── reports.html
+    ├── notifications.html
+    ├── audit_logs.html
+    └── settings.html
+```
+
+Use template inheritance, reusable includes, and custom template components where appropriate.
+
+Avoid duplicating the same navigation, sidebar, header, and footer across multiple pages.
+
+# 18. Security and Privacy
+
+Security is essential because DonorHub handles personal and health-related information.
+
+Requirements:
+
+- Use Django password hashing.
+- Use secure authentication.
+- Implement backend role-based permissions.
+- Prevent users from changing their role to ADMIN.
+- Never allow public ADMIN registration.
+- Enforce ownership and object-level permissions.
+- Validate all incoming data on the backend.
+- Protect patient information.
+- Protect uploaded verification documents.
+- Use CSRF protection for form submissions.
+- Use HTTPS in production.
+- Store secrets in environment variables.
+- Configure CORS only if required by an actual external client.
+- Apply rate limiting to sensitive endpoints.
+- Maintain database backups.
+- Audit sensitive administrator actions.
+- Do not expose exact donor coordinates or home addresses.
+- Only disclose phone numbers with explicit donor consent.
+- Validate and timestamp location updates.
+
+## Medical Safety
+
+DonorHub is not a medical decision system.
+
+- Do not independently determine transfusion compatibility.
+- Do not independently determine medical donor eligibility.
+- Use exact blood group matching in the initial version.
+- Do not recommend alternative blood groups without medically reviewed rules.
+- Do not present unverified inventory as confirmed.
+- Encourage professional confirmation of blood availability and suitability.
+- Follow applicable laws and regulations.
+- Never penalize donors for declining a request.
+
+# 19. Development Roadmap
+
+Develop the application incrementally.
+
+## Phase 1 – Project Setup
+
+- Create Django project.
+- Configure PostgreSQL.
+- Configure PostGIS and GeoDjango.
+- Create custom User model.
+- Configure environment variables.
+- Configure templates and static files.
+- Configure Bootstrap.
+
+## Phase 2 – Authentication
+
+- Registration and login.
+- Secure session authentication.
+- Four user roles.
+- Role-based permissions.
+- Protected views.
+- Mandatory registration location.
+
+## Phase 3 – Location Management
+
+- Browser geolocation.
+- Manual location selection.
+- Reverse geocoding.
+- Location confirmation.
+- Profile location updates.
+- Save geographical coordinates.
+
+## Phase 4 – Donor Management
+
+- Donor registration.
+- Donor profile.
+- Blood group selection.
+- Availability management.
+- Contact-sharing consent.
+
+## Phase 5 – Donor Discovery
+
+- Blood group search.
+- PostGIS distance calculation.
+- Nearest 10 donor results.
+- Donor result cards.
+- Consent-controlled Call button.
+- Request donor action.
+
+## Phase 6 – Blood Bank
+
+- Blood bank registration.
+- Verification workflow.
+- Nearby bank discovery.
+- Map integration.
+
+## Phase 7 – Inventory
+
+- Add blood stock.
+- Update inventory.
+- Expiry management.
+- Inventory history.
+
+## Phase 8 – Blood Requests
+
+- Emergency request creation.
+- Request management.
+- Donor response workflow.
+- Request status tracking.
+
+## Phase 9 – Custom Admin Panel
+
+- Custom admin login.
+- Dashboard.
+- User management.
+- Donor management.
+- Requester management.
+- Blood bank management.
+- Verification management.
+- Request monitoring.
+- Inventory monitoring.
+- Audit logs.
+
+## Phase 10 – Notifications
+
+- In-app notifications.
+- Request notifications.
+- Donor response notifications.
+- Verification notifications.
+
+## Phase 11 – Analytics and AI
+
+- Dashboard analytics.
+- Blood demand charts.
+- Regional demand analysis.
+- AI demand forecasting.
+
+## Phase 12 – Testing and Deployment
+
+- Backend testing.
+- Frontend testing.
+- Security testing.
+- Form validation testing.
+- Deployment configuration.
+
+# 20. Testing Requirements
+
+## Authentication
+
+- Registration.
+- Login.
+- Invalid credentials.
+- Logout.
+- Session expiry.
+- Role restrictions.
+- Duplicate email.
+- Unauthorized access.
+
+## Location
+
+- Mandatory location validation.
+- Browser permission granted.
+- Browser permission denied.
+- Manual location entry.
+- Invalid coordinates.
+- Location update.
+- Missing location.
+- Location confirmation.
+
+## Donor Matching
+
+- Exact blood group matching.
+- Available donors only.
+- Distance calculation.
+- Nearest-first sorting.
+- Maximum 10 results.
+- Fewer than 10 results.
+- No matching donors.
+- Invalid coordinates.
+- Contact consent.
+- Privacy restrictions.
+
+## Call Button
+
+- Valid phone number.
+- Contact sharing enabled.
+- Contact sharing disabled.
+- Missing phone number.
+- Correct `tel:` link.
+- Unauthorized contact access.
+
+## Blood Banks
+
+- Bank registration.
+- Verification.
+- Nearby discovery.
+- Inventory updates.
+- Expired stock.
+- Inventory history.
+- Inventory freshness.
+
+## Requests
+
+- Request creation.
+- Request ownership.
+- Request cancellation.
+- Donor response.
+- Duplicate response prevention.
+- Request status updates.
+- Fulfilment confirmation.
+
+## Admin
+
+- Admin login.
+- Admin-only views.
+- User management.
+- Verification approval and rejection.
+- Inventory monitoring.
+- Request monitoring.
+- Audit logging.
+
+# 21. Instructions for AI Coding Agents
+
+Every AI coding agent working on DonorHub must follow these rules.
+
+1. Read this AGENTS.md file before implementing anything.
+2. Inspect the existing project structure before modifying files.
+3. Do not rewrite working code unnecessarily.
+4. Follow the defined Django architecture.
+5. Use Django Templates for frontend rendering.
+6. Use Django views and forms for normal application operations.
+7. Use HTML, CSS, JavaScript, and Bootstrap 5.
+8. Do not use React, Vue, Redux, or Tailwind CSS.
+9. Do not create a separate frontend application.
+10. Use Django REST Framework only where APIs are genuinely useful.
+11. Use Django ORM instead of unnecessary raw SQL.
+12. Keep complex business logic inside appropriate service modules.
+13. Validate data on both frontend and backend.
+14. Backend permissions are mandatory.
+15. Use database migrations for model changes.
+16. Never hardcode passwords, API keys, or secrets.
+17. Handle loading, error, success, and empty states.
+18. Build responsive interfaces.
+19. Do not fabricate production data.
+20. Clearly label demonstration or synthetic data.
+21. Do not describe rule-based functionality as AI.
+22. Write meaningful tests for important features.
+23. Do not mark a feature complete just because its frontend interface exists.
+24. A feature is complete only when its frontend, backend, database operations, permissions, and relevant tests work.
+25. The custom Django Templates Admin Panel is mandatory.
+26. Never substitute Django's built-in Admin for the custom administrator dashboard.
+27. All administrator operations must enforce backend permissions.
+28. Sensitive administrator operations must be recorded in audit logs.
+29. Location collection is mandatory during registration for Donor, Requester, and Blood Bank.
+30. All applicable user profiles must support location updates.
+31. Donor search must return the nearest 10 eligible matching donors.
+32. Donor cards must include the consent-controlled Call button.
+33. Never expose private donor phone numbers or exact locations without authorization.
+34. Do not introduce unnecessary technologies or complicated architecture.
+35. Implement and test one module at a time.
+36. Keep documentation updated when architecture or APIs change.
+
+# 22. Final Acceptance Criteria
+
+DonorHub is considered functionally complete when:
+
+- All four roles can authenticate or be securely provisioned.
+- Each applicable user must provide a confirmed location during registration.
+- Users can update their locations.
+- Donors can manage their profiles and availability.
+- Requesters can search by exact blood group.
+- The system returns the nearest 10 eligible matching donors.
+- Distance calculations and sorting work correctly.
+- Eligible donor cards display a Call button.
+- The Call button opens the device dialer when contact consent is granted.
+- Private donor information is protected.
+- Requesters can discover nearby blood banks.
+- Verified blood banks can manage their inventory.
+- Inventory expiry and freshness are handled.
+- Requesters can create emergency blood requests.
+- Donors can respond to requests.
+- Request statuses are maintained correctly.
+- Notifications work.
+- Administrators can manage the platform using the custom Django Templates Admin Panel.
+- Django's built-in Admin is not used as the user-facing administrator dashboard.
+- Admin operations are protected and audited.
+- AI-assisted demand forecasts display estimates based on available data.
+- The application is tested and documented.
+
+# FINAL PROJECT DEFINITION
+
+**Project:** DonorHub – Smart Blood Donation & Availability Network
+
+**Tagline:** Connecting Donors. Saving Lives.
+
+**Frontend:** Django Templates, HTML5, CSS3, JavaScript, Bootstrap 5
+
+**Backend:** Python, Django, Django REST Framework where needed
+
+**Database:** PostgreSQL
+
+**Geospatial:** PostGIS, GeoDjango
+
+**Maps:** OpenStreetMap, Leaflet.js
+
+**Charts:** Chart.js
+
+**AI/ML:** Scikit-learn, Pandas, NumPy
+
+**Roles:** DONOR, REQUESTER, BLOOD_BANK, ADMIN
+
+**Admin Interface:** Completely custom Django Templates and Bootstrap dashboard
+
+**Location:** Mandatory during registration and editable later
+
+**Donor Contact:** Consent-controlled Call button that opens the device dialer
+
+**Primary Differentiator:** Location-based discovery of the nearest 10 matching registered donors, with direct phone contact where consent is granted, alongside nearby blood bank discovery and reported inventory.
+
+**Advanced Feature:** AI-assisted blood demand forecasting.
+
+Build DonorHub incrementally. Prioritize a secure, reliable, fully working application over a large collection of unfinished features.
